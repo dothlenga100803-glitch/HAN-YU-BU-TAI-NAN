@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Đọc Số Tiếng Trung Toàn Diện (个 ➔ 千亿)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans SC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js cho âm thanh game sống động -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .hanzi {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        /* Ô lưới mễ tự cách (Mǐzìgé) */
+        .mizige {
+            position: relative;
+            background-color: #ffffff;
+            border: 1.5px solid #ef4444;
+            box-shadow: inset 0 0 6px rgba(239, 68, 68, 0.05);
+        }
+        .mizige::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #fca5a5;
+            pointer-events: none;
+        }
+        .mizige::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 1px dashed #fca5a5;
+            pointer-events: none;
+        }
+        .mizige-diag-1 {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top right, transparent calc(50% - 0.5px), #fecaca 50%, transparent calc(50% + 0.5px));
+            pointer-events: none;
+        }
+        .mizige-diag-2 {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom right, transparent calc(50% - 0.5px), #fecaca 50%, transparent calc(50% + 0.5px));
+            pointer-events: none;
+        }
+        /* Thanh cuộn ngang mượt cho bảng 12 cột */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        .glow-gold {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-sky-600 via-blue-700 to-indigo-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm border border-white/20 flex items-center gap-1">
+                    <span class="hanzi text-xl font-black text-amber-300">千亿</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight">Học Đọc Số Tiếng Trung (个 ➔ 千亿)</h1>
+                    <p class="text-xs text-sky-100">Hệ thống 12 hàng đơn vị chuẩn • Phân nhóm 4 số (万 & 亿)</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="flex flex-wrap bg-slate-900/35 p-1 rounded-xl w-full md:w-auto justify-center gap-1">
+                <button onclick="switchTab('chart')" id="tab-chart" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-800 shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="table" class="w-4 h-4"></i> Bảng 12 Hàng
+                </button>
+                <button onclick="switchTab('analyzer')" id="tab-analyzer" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-sky-100 hover:text-white flex items-center justify-center gap-1.5">
+                    <i data-lucide="calculator" class="w-4 h-4"></i> Phân Tích
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-sky-100 hover:text-white flex items-center justify-center gap-1.5">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i> Luyện Tập
+                </button>
+                <button onclick="switchTab('game')" id="tab-game" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 border border-amber-300/30 flex items-center justify-center gap-1.5">
+                    <i data-lucide="swords" class="w-4 h-4 text-amber-300"></i> Vượt Ải 🎮
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- ==================== TAB 1: BẢNG 12 HÀNG ĐƠN VỊ (个 ➔ 千亿) ==================== -->
+        <section id="view-chart" class="space-y-6 animate-pop">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-sky-500 rounded-full inline-block"></span>
+                        Bí quyết chia nhóm 4 chữ số: Nhóm Ức (亿) ➔ Nhóm Vạn (万) ➔ Nhóm Đơn vị (个)
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Từ phải sang trái, cứ mỗi <strong>4 chữ số</strong> tạo thành một cụm có cấu trúc giống hệt nhau: <span class="hanzi font-bold text-blue-700">千 - 百 - 十 - (đơn vị nhóm)</span>. Bấm vào từng cột hoặc từng dòng bậc thang bên dưới để nghe phát âm!
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="speakChinese('wàn - yì', '个，十，百，千，万，十万，百万，千万，亿，十亿，百亿，千亿')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i> Đọc cả 12 hàng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng 12 cột chuẩn giáo trình -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <div id="full-12-chart" class="min-w-[1160px]">
+                        <!-- Render tự động bằng JS để đảm bảo 12 cột và 12 bậc thang chuẩn xác 100% -->
+                    </div>
+                </div>
+                <div class="bg-slate-100 px-4 py-2.5 text-xs text-slate-500 flex items-center justify-between border-t border-slate-200">
+                    <span>💡 Mẹo: Kéo ngang bảng nếu màn hình nhỏ • Bấm vào bất kỳ dòng bậc thang nào để nghe số tương ứng.</span>
+                    <span class="font-semibold text-slate-700">1 亿 (Ức) = 100.000.000 (100 Triệu)</span>
+                </div>
+            </div>
+
+            <!-- Bảng quy đổi nhanh Việt - Trung giúp sinh viên đỡ loạn -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-indigo-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">Cụm 3: Hệ Ức (亿)</span>
+                        <span class="hanzi font-bold text-indigo-700 text-lg">10⁸ ➔ 10¹¹</span>
+                    </div>
+                    <ul class="text-sm text-slate-600 space-y-1.5 mt-2">
+                        <li>• <strong class="hanzi text-slate-900">亿 (yì)</strong> = 100 Triệu</li>
+                        <li>• <strong class="hanzi text-slate-900">十亿 (shí yì)</strong> = 1 Tỷ</li>
+                        <li>• <strong class="hanzi text-slate-900">百亿 (bǎi yì)</strong> = 10 Tỷ</li>
+                        <li>• <strong class="hanzi text-slate-900">千亿 (qiān yì)</strong> = 100 Tỷ</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Cụm 2: Hệ Vạn (万)</span>
+                        <span class="hanzi font-bold text-emerald-700 text-lg">10⁴ ➔ 10⁷</span>
+                    </div>
+                    <ul class="text-sm text-slate-600 space-y-1.5 mt-2">
+                        <li>• <strong class="hanzi text-slate-900">万 (wàn)</strong> = 10 Nghìn (1 Vạn)</li>
+                        <li>• <strong class="hanzi text-slate-900">十万 (shí wàn)</strong> = 100 Nghìn</li>
+                        <li>• <strong class="hanzi text-slate-900">百万 (bǎi wàn)</strong> = 1 Triệu</li>
+                        <li>• <strong class="hanzi text-slate-900">千万 (qiān wàn)</strong> = 10 Triệu</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-sky-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">Cụm 1: Cơ bản (个)</span>
+                        <span class="hanzi font-bold text-sky-700 text-lg">10⁰ ➔ 10³</span>
+                    </div>
+                    <ul class="text-sm text-slate-600 space-y-1.5 mt-2">
+                        <li>• <strong class="hanzi text-slate-900">个 (gè)</strong> = Hàng Đơn vị</li>
+                        <li>• <strong class="hanzi text-slate-900">十 (shí)</strong> = Hàng Chục (10)</li>
+                        <li>• <strong class="hanzi text-slate-900">百 (bǎi)</strong> = Hàng Trăm (100)</li>
+                        <li>• <strong class="hanzi text-slate-900">千 (qiān)</strong> = Hàng Nghìn (1.000)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MÁY PHÂN TÍCH 12 HÀNG (ĐẾN 千亿) ==================== -->
+        <section id="view-analyzer" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Máy Phân Tích Số Lớn (1 ➔ 999.999.999.999)</h2>
+                        <p class="text-sm text-slate-500">Tự động tách nhóm 4 chữ số theo chuẩn <strong class="hanzi">亿 | 万 | 个</strong> và quy đổi sang tiền/số tiếng Việt</p>
+                    </div>
+                    <span id="vn-equivalent" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl">
+                        Tiếng Việt: 12 tỷ 304 triệu 500 nghìn
+                    </span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="num-input" inputmode="numeric" maxlength="15" value="12304500000" placeholder="Nhập số tối đa 12 chữ số..."
+                        oninput="handleAnalyzeInput(this.value)"
+                        class="flex-1 text-2xl sm:text-3xl font-extrabold tracking-wider px-4 py-3 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-slate-50 text-slate-900">
+                    <button onclick="randomAnalyze()" class="px-5 py-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-95">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i> Số ngẫu nhiên
+                    </button>
+                </div>
+
+                <!-- Các nút chọn nhanh mẫu thực tế -->
+                <div class="flex flex-wrap gap-2 mt-3.5">
+                    <span class="text-xs font-semibold text-slate-400 self-center mr-1">Thử nhanh:</span>
+                    <button onclick="setAnalyzeNum('50000')" class="text-xs bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 px-3 py-1.5 rounded-lg font-medium transition">50.000 (5 Vạn)</button>
+                    <button onclick="setAnalyzeNum('1500000')" class="text-xs bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 px-3 py-1.5 rounded-lg font-medium transition">1.500.000 (150 Vạn)</button>
+                    <button onclick="setAnalyzeNum('25000000')" class="text-xs bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 px-3 py-1.5 rounded-lg font-medium transition">25.000.000 (2500 Vạn)</button>
+                    <button onclick="setAnalyzeNum('100000000')" class="text-xs bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 px-3 py-1.5 rounded-lg font-medium transition">100.000.000 (1 Ức)</button>
+                    <button onclick="setAnalyzeNum('2050008000')" class="text-xs bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 px-3 py-1.5 rounded-lg font-medium transition">2.050.008.000 (20 Ức 5000 Vạn...)</button>
+                    <button onclick="setAnalyzeNum('888000000000')" class="text-xs bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 px-3 py-1.5 rounded-lg font-medium transition">888.000.000.000 (8880 Ức)</button>
+                </div>
+            </div>
+
+            <!-- Bảng 12 ô gióng cột trực tiếp -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <div class="min-w-[960px]">
+                        <!-- Nhãn 3 cụm nhóm lớn -->
+                        <div class="grid grid-cols-12 text-center text-xs font-extrabold uppercase tracking-wider text-white">
+                            <div class="col-span-4 bg-indigo-700 py-1.5 border-r border-indigo-400">Nhóm Ức (亿 = 10⁸)</div>
+                            <div class="col-span-4 bg-emerald-700 py-1.5 border-r border-emerald-400">Nhóm Vạn (万 = 10⁴)</div>
+                            <div class="col-span-4 bg-sky-700 py-1.5">Nhóm Cơ Bản (个 = 1)</div>
+                        </div>
+                        <!-- 12 tiêu đề hàng -->
+                        <div id="analyzer-headers" class="grid grid-cols-12 divide-x divide-slate-200 bg-slate-800 text-white text-center py-2.5 text-xs">
+                            <!-- Render JS -->
+                        </div>
+                        <!-- 12 ô số -->
+                        <div id="analyzer-cells" class="grid grid-cols-12 divide-x divide-slate-200 bg-stone-50 py-5 text-center">
+                            <!-- Render JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kết quả đọc chữ Hán & Pinyin -->
+                <div class="p-6 bg-white border-t border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="text-xs uppercase tracking-wider font-bold text-slate-400">Cách đọc chuẩn tiếng Trung (Tách theo cụm 4 số)</div>
+                        <div id="result-hanzi" class="hanzi text-2xl sm:text-3xl font-bold text-blue-700 leading-snug"></div>
+                        <div id="result-pinyin" class="text-sm sm:text-base font-medium text-slate-600"></div>
+                        <div id="result-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mt-2 inline-block"></div>
+                    </div>
+                    <button onclick="speakCurrentAnalyzed()" class="w-full lg:w-auto shrink-0 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
+                        <i data-lucide="volume-2" class="w-5 h-5"></i> Nghe phát âm
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BÀI TẬP THỰC HÀNH ==================== -->
+        <section id="view-quiz" class="hidden space-y-6 animate-pop">
+            <!-- Thanh điểm & Bộ lọc cấp độ -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <!-- Cấp độ số -->
+                    <select id="quiz-level" onchange="generateQuestion()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 focus:outline-none">
+                        <option value="mixed">Cấp độ: Tất cả (个 ➔ 千亿)</option>
+                        <option value="wan">Cấp độ 1: Đến Vạn (1 ➔ 99.999)</option>
+                        <option value="qianwan">Cấp độ 2: Đến Nghìn Vạn (10⁵ ➔ 10⁷)</option>
+                        <option value="qianyi">Cấp độ 3: Siêu lớn đến 千亿 (10⁸ ➔ 10¹¹)</option>
+                    </select>
+
+                    <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                    <button onclick="setQuizMode('all')" id="qmode-all" class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white transition">Tất cả dạng</button>
+                    <button onclick="setQuizMode('num2hanzi')" id="qmode-num2hanzi" class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Số ➔ Chữ Hán</button>
+                    <button onclick="setQuizMode('hanzi2num')" id="qmode-hanzi2num" class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Chữ Hán ➔ Số</button>
+                    <button onclick="setQuizMode('listen')" id="qmode-listen" class="qmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Luyện Nghe</button>
+                </div>
+
+                <div class="flex items-center gap-4 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 shrink-0">
+                    <div class="text-sm">
+                        <span class="text-slate-500">Đúng:</span>
+                        <span id="score-correct" class="font-bold text-emerald-600 text-base">0</span>
+                    </div>
+                    <div class="h-4 w-px bg-slate-300"></div>
+                    <div class="text-sm">
+                        <span class="text-slate-500">Chuỗi:</span>
+                        <span id="score-streak" class="font-bold text-amber-600 text-base">0 🔥</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung câu hỏi chính -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="quiz-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-800">
+                        Dạng 1: Số ➔ Chữ Hán
+                    </span>
+                    <button onclick="toggleQuizHint()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-1 transition">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i> Gợi ý gióng 12 cột
+                    </button>
+                </div>
+
+                <!-- Gợi ý gióng cột (ẩn mặc định) -->
+                <div id="quiz-hint-box" class="hidden mb-5 p-3 bg-amber-50 border border-amber-200 rounded-xl overflow-x-auto">
+                    <div class="text-xs font-semibold text-amber-800 mb-2 text-center">Phân bổ vào 3 cụm (亿 | 万 | 个):</div>
+                    <div id="quiz-hint-grid" class="grid grid-cols-12 gap-1 min-w-[680px] text-center"></div>
+                </div>
+
+                <!-- Đề bài -->
+                <div class="text-center py-6 px-3 bg-slate-50 rounded-2xl border border-slate-100 mb-6">
+                    <p id="quiz-instruction" class="text-sm text-slate-500 mb-2">Số dưới đây đọc bằng tiếng Trung như thế nào?</p>
+                    <div id="quiz-question-display" class="text-3xl sm:text-5xl font-black text-slate-900 tracking-wide break-words">
+                        10,405
+                    </div>
+                    <button id="quiz-audio-btn" onclick="speakQuizQuestion()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-slate-200 hover:border-blue-400 text-blue-600 px-3.5 py-1.5 rounded-full shadow-2xs transition">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Nghe phát âm đề bài
+                    </button>
+                </div>
+
+                <!-- 4 Lựa chọn trắc nghiệm -->
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <!-- Render JS -->
+                </div>
+
+                <!-- Giải thích sau khi trả lời -->
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-xl border animate-pop">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-bold text-base"></h4>
+                            <p id="feedback-detail" class="text-sm mt-1"></p>
+                        </div>
+                        <button onclick="generateQuestion()" class="w-full sm:w-auto shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            Câu tiếp <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: TRÒ CHƠI VƯỢT ẢI (CHINH PHỤC THÁP 千亿) ==================== -->
+        <section id="view-game" class="hidden space-y-6 animate-pop">
+            
+            <!-- Màn hình Bản đồ 6 Ải -->
+            <div id="game-map-screen" class="space-y-6">
+                <div class="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-indigo-700/50 relative overflow-hidden">
+                    <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Thử Thách Chinh Phục Số Đếm
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Hành Trình Vượt Ải: Từ <span class="hanzi text-sky-300">个</span> Đến <span class="hanzi text-amber-300">千亿</span></h2>
+                            <p class="text-sm text-indigo-200 leading-relaxed">
+                                Vượt qua 6 cửa ải với thời gian giới hạn và cơ chế gióng cột trực tiếp! Hoàn thành mỗi ải đạt ít nhất 1 sao để mở khóa cửa ải tiếp theo và nhận danh hiệu Bậc Thầy Số Học.
+                            </p>
+                        </div>
+
+                        <!-- Bảng thành tích người chơi -->
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-5 shrink-0 w-full lg:w-auto justify-around">
+                            <div class="text-center">
+                                <div class="text-xs text-indigo-200">Tổng Sao</div>
+                                <div id="game-total-stars" class="text-2xl font-black text-amber-300 mt-0.5">0 / 18 ⭐</div>
+                            </div>
+                            <div class="h-10 w-px bg-white/15"></div>
+                            <div class="text-center">
+                                <div class="text-xs text-indigo-200">Điểm Cao</div>
+                                <div id="game-total-score" class="text-2xl font-black text-emerald-300 mt-0.5">0</div>
+                            </div>
+                            <div class="h-10 w-px bg-white/15"></div>
+                            <div class="text-center">
+                                <div class="text-xs text-indigo-200">Danh Hiệu</div>
+                                <div id="game-rank-title" class="text-xs sm:text-sm font-bold text-sky-300 mt-1 bg-sky-950/60 px-2.5 py-1 rounded-lg">Tập Sự 个</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lưới 6 Cửa Ải -->
+                <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Màn hình Chiến đấu trong Ải (Ẩn mặc định) -->
+            <div id="game-play-screen" class="hidden max-w-4xl mx-auto space-y-4">
+                <!-- Thanh trạng thái HUD -->
+                <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-slate-700">
+                    <button onclick="exitStageToMap()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Thoát ải
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <span id="hud-stage-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-xs font-extrabold">Ải 1</span>
+                        <span id="hud-progress-text" class="text-xs sm:text-sm font-bold text-slate-300">Câu 1/5</span>
+                    </div>
+
+                    <!-- Mạng (Tim) -->
+                    <div id="hud-hearts" class="flex items-center gap-1 text-lg">
+                        ❤️❤️❤️
+                    </div>
+
+                    <!-- Điểm & Combo -->
+                    <div class="flex items-center gap-3">
+                        <span id="hud-combo" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-extrabold">
+                            Combo x2 🔥
+                        </span>
+                        <div class="text-sm font-black text-emerald-400">
+                            <span id="hud-score">0</span> đ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh thời gian đếm ngược -->
+                <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden shadow-inner">
+                    <div id="hud-timer-bar" class="bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 h-full w-full transition-all duration-100"></div>
+                </div>
+
+                <!-- Khu vực câu hỏi vượt ải -->
+                <div id="game-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-slate-200 relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="game-q-type" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+                            Thử thách
+                        </span>
+                        <button id="game-hint-btn" onclick="useGameHint()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i> Soi bảng 12 cột (<span id="hint-count">2</span>)
+                        </button>
+                    </div>
+
+                    <!-- Bảng soi 12 cột trợ giúp -->
+                    <div id="game-hint-panel" class="hidden mb-5 p-3 bg-amber-50/90 border border-amber-300 rounded-2xl overflow-x-auto animate-pop">
+                        <div class="text-[11px] font-bold text-amber-800 mb-1.5 text-center">Trợ giúp phân tách nhóm 亿 | 万 | 个:</div>
+                        <div id="game-hint-grid" class="grid grid-cols-12 gap-1 min-w-[650px] text-center"></div>
+                    </div>
+
+                    <!-- Nội dung đề bài -->
+                    <div class="text-center py-6 px-4 bg-gradient-to-b from-slate-50 to-slate-100/70 rounded-2xl border border-slate-200/80 mb-6">
+                        <p id="game-q-prompt" class="text-xs sm:text-sm font-medium text-slate-500 mb-2">Chọn đáp án đúng trước khi hết giờ!</p>
+                        <div id="game-q-main" class="text-3xl sm:text-5xl font-black text-slate-900 tracking-wide break-words">
+                            10,000
+                        </div>
+                        <button id="game-speak-btn" onclick="speakGameAudio()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-slate-200 hover:border-indigo-400 text-indigo-600 px-3.5 py-1.5 rounded-full shadow-2xs transition">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Nghe phát âm
+                        </button>
+                    </div>
+
+                    <!-- 4 Đáp án -->
+                    <div id="game-options" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <!-- Render JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Màn hình Tổng kết Ải (Modal/Card) -->
+            <div id="game-result-screen" class="hidden max-w-xl mx-auto bg-white rounded-3xl p-8 shadow-2xl border border-slate-200 text-center space-y-6 animate-pop">
+                <div id="result-badge-icon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner">
+                    🏆
+                </div>
+                <div>
+                    <h3 id="result-heading" class="text-2xl sm:text-3xl font-black text-slate-900">Vượt Ải Thành Công!</h3>
+                    <p id="result-subtext" class="text-sm text-slate-500 mt-1">Bạn đã làm chủ hoàn toàn hàng đơn vị này.</p>
+                </div>
+
+                <!-- Số sao đạt được -->
+                <div id="result-stars-display" class="flex items-center justify-center gap-3 text-4xl py-2">
+                    ⭐⭐⭐
+                </div>
+
+                <!-- Thống kê -->
+                <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <div class="text-xs text-slate-400 font-semibold">Điểm ải này</div>
+                        <div id="res-stage-score" class="text-xl font-black text-emerald-600 mt-0.5">0</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-semibold">Chính xác</div>
+                        <div id="res-stage-acc" class="text-xl font-black text-blue-600 mt-0.5">5/5</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-semibold">Combo tối đa</div>
+                        <div id="res-stage-combo" class="text-xl font-black text-amber-600 mt-0.5">x5</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="exitStageToMap()" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                        Về Bản Đồ Ải
+                    </button>
+                    <button id="res-next-btn" onclick="playNextStage()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-md transition">
+                        Ải Tiếp Theo ➔
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Toast thông báo phát âm -->
+    <div id="speech-toast" class="fixed bottom-5 right-5 bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50 pointer-events-none max-w-sm">
+        <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </div>
+        <div class="overflow-hidden">
+            <div id="toast-hanzi" class="hanzi font-bold text-sm sm:text-base text-amber-300 truncate">一亿</div>
+            <div id="toast-pinyin" class="text-xs text-slate-300 truncate">yī yì</div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ==================== CẤU TRÚC 12 HÀNG ĐƠN VỊ (TỪ TRÁI SANG PHẢI: 千亿 -> 个) ====================
+        const COLUMNS_12 = [
+            { hanzi: '千亿', pinyin: 'qiān yì',   vi: 'Trăm tỷ',     group: 'yi',  pow: 11, badge: 'bg-indigo-600 text-white' },
+            { hanzi: '百亿', pinyin: 'bǎi yì',    vi: 'Chục tỷ',     group: 'yi',  pow: 10, badge: 'bg-indigo-500 text-white' },
+            { hanzi: '十亿', pinyin: 'shí yì',    vi: 'Tỷ',          group: 'yi',  pow: 9,  badge: 'bg-indigo-400 text-slate-900' },
+            { hanzi: '亿',   pinyin: 'yì',        vi: 'Trăm triệu',  group: 'yi',  pow: 8,  badge: 'bg-indigo-300 text-slate-900' },
+            { hanzi: '千万', pinyin: 'qiān wàn',  vi: 'Chục triệu',  group: 'wan', pow: 7,  badge: 'bg-emerald-600 text-white' },
+            { hanzi: '百万', pinyin: 'bǎi wàn',   vi: 'Triệu',       group: 'wan', pow: 6,  badge: 'bg-emerald-500 text-white' },
+            { hanzi: '十万', pinyin: 'shí wàn',   vi: 'Trăm nghìn',  group: 'wan', pow: 5,  badge: 'bg-emerald-400 text-slate-900' },
+            { hanzi: '万',   pinyin: 'wàn',       vi: 'Chục nghìn',  group: 'wan', pow: 4,  badge: 'bg-emerald-300 text-slate-900' },
+            { hanzi: '千',   pinyin: 'qiān',      vi: 'Nghìn',       group: 'ge',  pow: 3,  badge: 'bg-orange-500 text-slate-900' },
+            { hanzi: '百',   pinyin: 'bǎi',       vi: 'Trăm',        group: 'ge',  pow: 2,  badge: 'bg-amber-300 text-slate-900' },
+            { hanzi: '十',   pinyin: 'shí',       vi: 'Chục',        group: 'ge',  pow: 1,  badge: 'bg-lime-400 text-slate-900' },
+            { hanzi: '个',   pinyin: 'gè',        vi: 'Đơn vị',      group: 'ge',  pow: 0,  badge: 'bg-sky-200 text-slate-900' }
+        ];
+
+        // ==================== RENDER BẢNG 12 HÀNG ĐƠN VỊ (TAB 1) ====================
+        function renderFull12Chart() {
+            const container = document.getElementById('full-12-chart');
+            
+            // 1. Thanh phân nhóm 3 cụm (亿 | 万 | 个)
+            let html = `
+                <div class="grid grid-cols-12 text-center text-xs font-extrabold uppercase tracking-wider text-white">
+                    <div class="col-span-4 bg-indigo-700 py-2 border-r border-indigo-400">Nhóm Ức (亿) • 4 chữ số tiếp theo</div>
+                    <div class="col-span-4 bg-emerald-700 py-2 border-r border-emerald-400">Nhóm Vạn (万) • 4 chữ số giữa</div>
+                    <div class="col-span-4 bg-sky-700 py-2">Nhóm Đơn Vị (个) • 4 chữ số cuối</div>
+                </div>
+            `;
+
+            // 2. Hàng Header Ô Mễ Tự Cách
+            html += `<div class="grid grid-cols-12 divide-x divide-slate-300 bg-sky-500/95 text-center">`;
+            COLUMNS_12.forEach(col => {
+                const chars = col.hanzi.split('');
+                const boxesHtml = chars.map(ch => `
+                    <div class="mizige w-10 h-10 rounded flex items-center justify-center shadow-2xs">
+                        <div class="mizige-diag-1"></div><div class="mizige-diag-2"></div>
+                        <span class="hanzi text-2xl font-bold text-slate-900 z-10">${ch}</span>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div onclick="speakChinese('[${col.pinyin}] - ${col.vi}', '${col.pow === 0 ? '一' : '一' + col.hanzi}')"
+                         class="py-3 px-1 flex flex-col items-center justify-between cursor-pointer hover:bg-sky-600/50 transition group">
+                        <div class="flex items-center justify-center gap-0.5 mb-2 group-hover:scale-105 transition">
+                            ${boxesHtml}
+                        </div>
+                        <div class="bg-lime-300 text-slate-900 font-bold text-[11px] px-2 py-0.5 rounded shadow-2xs leading-tight">
+                            [${col.pinyin}]
+                        </div>
+                        <div class="text-[11px] font-semibold text-white mt-1">${col.vi}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+
+            // 3. 12 Dòng bậc thang số từ 1 (dưới cùng) lên 100.000.000.000 (trên cùng) hoặc từ trên xuống dưới như ảnh
+            // Trong ảnh của bạn: Dòng 1 là "1" ở cột 个, dòng 2 là "1 0", ..., dòng 12 là "1 0 0 0 0 0 0 0 0 0 0 0"
+            html += `<div class="divide-y divide-slate-300 bg-stone-50">`;
+            for (let row = 0; row < 12; row++) {
+                // row 0 -> 1 (pow 0), row 11 -> 100000000000 (pow 11)
+                const numStr = '1' + '0'.repeat(row);
+                const formattedNum = BigInt(numStr).toLocaleString('vi-VN');
+                const colInfo = COLUMNS_12[11 - row];
+                const speakText = row === 0 ? '一' : '一' + colInfo.hanzi;
+
+                html += `<div onclick="speakChinese('${formattedNum} (${colInfo.vi})', '${speakText}')" 
+                              class="grid grid-cols-12 divide-x divide-slate-300 hover:bg-amber-50/90 cursor-pointer transition group">`;
+                
+                for (let c = 0; c < 12; c++) {
+                    const digitIndex = c - (11 - row);
+                    if (digitIndex < 0) {
+                        html += `<div class="py-2"></div>`;
+                    } else {
+                        const digit = numStr[digitIndex];
+                        const isLeadingOne = digit === '1';
+                        const pillStyle = isLeadingOne 
+                            ? `${colInfo.badge} font-black shadow-xs scale-105` 
+                            : `bg-slate-200/80 text-slate-700 font-bold`;
+                        html += `
+                            <div class="py-1.5 flex items-center justify-center">
+                                <span class="w-7 h-7 rounded-md ${pillStyle} text-sm flex items-center justify-center group-hover:scale-110 transition">
+                                    ${digit}
+                                </span>
+                            </div>
+                        `;
+                    }
+                }
+                html += `</div>`;
+            }
+            html += `</div>`;
+
+            container.innerHTML = html;
+        }
+
+        // ==================== THUẬT TOÁN ĐỌC SỐ LỚN ĐẾN 999.999.999.999 (HỆ Ức 亿 & VẠN 万) ====================
+        const DIGITS_HZ = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        const DIGITS_PY = ['líng', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ'];
+        const INNER_UNITS_HZ = ['', '十', '百', '千'];
+        const INNER_UNITS_PY = ['', 'shí', 'bǎi', 'qiān'];
+
+        /**
+         * Đọc một cụm tối đa 4 chữ số (0001 -> 9999)
+         * @param {number} chunk Số từ 0 đến 9999
+         * @param {boolean} isHighestChunk Có phải cụm cao nhất bên trái không
+         * @param {boolean} isWanOrYiGroup Cụm này có đứng trước 万 hoặc 亿 không (để ưu tiên 两)
+         */
+        function read4DigitChunk(chunk, isHighestChunk, isWanOrYiGroup) {
+            if (chunk === 0) return { hanzi: '', pinyin: '' };
+            const str = String(chunk).padStart(4, '0');
+            let hz = [];
+            let py = [];
+            let zeroFlag = false;
+
+            for (let i = 0; i < 4; i++) {
+                const d = parseInt(str[i], 10);
+                const pos = 3 - i; // 3: 千, 2: 百, 1: 十, 0: 个
+
+                if (d === 0) {
+                    if (hz.length > 0) zeroFlag = true;
+                } else {
+                    if (zeroFlag) {
+                        hz.push('零');
+                        py.push('líng');
+                        zeroFlag = false;
+                    }
+
+                    // Lược bỏ 一 trước 十 nếu là số 10-19 ở cụm cao nhất (VD: 15 vạn -> 十五万)
+                    if (d === 1 && pos === 1 && isHighestChunk && chunk < 20) {
+                        hz.push('十');
+                        py.push('shí');
+                    }
+                    // Dùng 两 thay cho 二 ở hàng 千, hoặc khi đứng một mình trước 万/亿 (VD: 两万, 两亿)
+                    else if (d === 2 && (pos === 3 || (pos === 0 && isWanOrYiGroup && chunk === 2))) {
+                        hz.push('两' + INNER_UNITS_HZ[pos]);
+                        py.push('liǎng' + (INNER_UNITS_PY[pos] ? ' ' + INNER_UNITS_PY[pos] : ''));
+                    } else {
+                        hz.push(DIGITS_HZ[d] + INNER_UNITS_HZ[pos]);
+                        py.push(DIGITS_PY[d] + (INNER_UNITS_PY[pos] ? ' ' + INNER_UNITS_PY[pos] : ''));
+                    }
+                }
+            }
+            return { hanzi: hz.join(''), pinyin: py.join(' ') };
+        }
+
+        /**
+         * Chuyển đổi chuỗi số nguyên lên tới 12 chữ số (999.999.999.999) sang tiếng Trung
+         */
+        function bigNumberToChinese(numStrInput) {
+            const clean = String(numStrInput).replace(/\D/g, '').replace(/^0+/, '');
+            if (!clean) {
+                return { hanzi: '零', pinyin: 'líng', notes: ['Số 0 đọc là 零 (líng).'], formatted: '0' };
+            }
+            if (clean.length > 12) {
+                return { hanzi: 'Vượt quá 千亿', pinyin: 'Tối đa 12 chữ số', notes: [], formatted: clean };
+            }
+
+            const padded = clean.padStart(12, '0');
+            const yiChunk  = parseInt(padded.slice(0, 4), 10);  // Cụm 亿 (10^8 - 10^11)
+            const wanChunk = parseInt(padded.slice(4, 8), 10);  // Cụm 万 (10^4 - 10^7)
+            const geChunk  = parseInt(padded.slice(8, 12), 10); // Cụm 个 (1 - 9999)
+
+            let hzParts = [];
+            let pyParts = [];
+            let notes = [];
+
+            // 1. Xử lý cụm 亿
+            if (yiChunk > 0) {
+                const resYi = read4DigitChunk(yiChunk, true, true);
+                hzParts.push(resYi.hanzi + '亿');
+                pyParts.push(resYi.pinyin + ' yì');
+                notes.push(`Cụm Ức (亿): ${yiChunk.toLocaleString('vi-VN')} 亿`);
+            }
+
+            // 2. Xử lý cụm 万
+            if (wanChunk > 0) {
+                // Nếu có cụm 亿 đứng trước mà cụm 万 < 1000 (thiếu hàng 千万), phải thêm 零
+                if (yiChunk > 0 && wanChunk < 1000) {
+                    hzParts.push('零');
+                    pyParts.push('líng');
+                    notes.push('Khuyết hàng 千万 sau cụm 亿 nên chèn thêm 零 (líng).');
+                }
+                const resWan = read4DigitChunk(wanChunk, yiChunk === 0, true);
+                hzParts.push(resWan.hanzi + '万');
+                pyParts.push(resWan.pinyin + ' wàn');
+                notes.push(`Cụm Vạn (万): ${wanChunk.toLocaleString('vi-VN')} 万`);
+            }
+
+            // 3. Xử lý cụm 个
+            if (geChunk > 0) {
+                // Nếu có cụm 亿 hoặc 万 đứng trước, mà cụm 个 < 1000 (khuyết hàng 千) hoặc cụm 万 = 0
+                if ((yiChunk > 0 || wanChunk > 0) && (geChunk < 1000 || wanChunk === 0)) {
+                    hzParts.push('零');
+                    pyParts.push('líng');
+                    notes.push('Khuyết hàng ở giữa các cụm nên chèn 零 (líng).');
+                }
+                const resGe = read4DigitChunk(geChunk, yiChunk === 0 && wanChunk === 0, false);
+                hzParts.push(resGe.hanzi);
+                pyParts.push(resGe.pinyin);
+            }
+
+            if (notes.length === 0) {
+                notes.push('Đọc lần lượt từ trái sang phải theo từng hàng đơn vị.');
+            }
+
+            return {
+                hanzi: hzParts.join(''),
+                pinyin: pyParts.join(' '),
+                notes,
+                formatted: BigInt(clean).toLocaleString('vi-VN')
+            };
+        }
+
+        // Quy đổi nhanh sang cách đọc Tỷ / Triệu / Nghìn tiếng Việt để sinh viên đối chiếu
+        function toVietnameseScale(numStr) {
+            const clean = String(numStr).replace(/\D/g, '').replace(/^0+/, '');
+            if (!clean) return '0';
+            const n = BigInt(clean);
+            const ty = n / 1000000000n;
+            const trieu = (n % 1000000000n) / 1000000n;
+            const nghin = (n % 1000000n) / 1000n;
+            const donvi = n % 1000n;
+
+            let parts = [];
+            if (ty > 0n) parts.push(`${ty} tỷ`);
+            if (trieu > 0n) parts.push(`${trieu} triệu`);
+            if (nghin > 0n) parts.push(`${nghin} nghìn`);
+            if (donvi > 0n) parts.push(`${donvi}`);
+            return parts.join(' ');
+        }
+
+        // ==================== PHÁT ÂM GIỌNG ĐỌC ====================
+        let toastTimer = null;
+        function speakChinese(label, textToSpeak) {
+            const toast = document.getElementById('speech-toast');
+            document.getElementById('toast-hanzi').textContent = textToSpeak;
+            document.getElementById('toast-pinyin').textContent = label;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ==================== CHUYỂN ĐỔI TAB ====================
+        function switchTab(tabName) {
+            // Dừng timer game nếu rời khỏi tab game
+            if (tabName !== 'game' && typeof gameTimerInterval !== 'undefined' && gameTimerInterval) {
+                clearInterval(gameTimerInterval);
+            }
+
+            ['chart', 'analyzer', 'quiz', 'game'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-' + t);
+                if (t === 'game') {
+                    btn.classList.remove('bg-amber-400', 'text-slate-950', 'shadow-sm');
+                    btn.classList.add('bg-amber-400/20', 'text-amber-200');
+                } else {
+                    btn.classList.remove('bg-white', 'text-blue-800', 'shadow-sm');
+                    btn.classList.add('text-sky-100');
+                }
+            });
+
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabName);
+            if (tabName === 'game') {
+                activeBtn.classList.remove('bg-amber-400/20', 'text-amber-200');
+                activeBtn.classList.add('bg-amber-400', 'text-slate-950', 'shadow-sm');
+                renderStagesMap();
+            } else {
+                activeBtn.classList.add('bg-white', 'text-blue-800', 'shadow-sm');
+                activeBtn.classList.remove('text-sky-100');
+            }
+
+            if (tabName === 'analyzer') {
+                handleAnalyzeInput(document.getElementById('num-input').value);
+            } else if (tabName === 'quiz' && !currentQuiz) {
+                generateQuestion();
+            }
+        }
+
+        // ==================== TAB 2: MÁY PHÂN TÍCH 12 CỘT ====================
+        function initAnalyzerHeaders() {
+            const headerEl = document.getElementById('analyzer-headers');
+            headerEl.innerHTML = COLUMNS_12.map(c => `
+                <div>
+                    <div class="hanzi text-base sm:text-lg font-bold text-amber-300">${c.hanzi}</div>
+                    <div class="text-[10px] text-slate-300">${c.vi}</div>
+                </div>
+            `).join('');
+        }
+
+        function handleAnalyzeInput(rawVal) {
+            const digitsOnly = String(rawVal).replace(/\D/g, '').slice(0, 12);
+            document.getElementById('num-input').value = digitsOnly;
+
+            const clean = digitsOnly.replace(/^0+/, '');
+            const padded = clean.padStart(12, ' ');
+            const cellsContainer = document.getElementById('analyzer-cells');
+            cellsContainer.innerHTML = '';
+
+            for (let i = 0; i < 12; i++) {
+                const ch = padded[i];
+                const col = COLUMNS_12[i];
+                const cell = document.createElement('div');
+                cell.className = 'flex items-center justify-center px-1';
+
+                if (ch === ' ') {
+                    cell.innerHTML = `<span class="w-9 h-10 rounded-lg border border-dashed border-slate-300 text-slate-300 font-bold text-sm flex items-center justify-center">—</span>`;
+                } else {
+                    cell.innerHTML = `<span class="w-9 h-10 rounded-lg ${col.badge} font-extrabold text-lg flex items-center justify-center shadow-xs animate-pop">${ch}</span>`;
+                }
+                cellsContainer.appendChild(cell);
+            }
+
+            const res = bigNumberToChinese(clean);
+            document.getElementById('result-hanzi').textContent = res.hanzi;
+            document.getElementById('result-pinyin').textContent = res.pinyin;
+            document.getElementById('result-note').textContent = '💡 ' + res.notes.join(' • ');
+            document.getElementById('vn-equivalent').textContent = 'Tiếng Việt: ' + toVietnameseScale(clean);
+        }
+
+        function setAnalyzeNum(strNum) {
+            document.getElementById('num-input').value = strNum;
+            handleAnalyzeInput(strNum);
+            speakCurrentAnalyzed();
+        }
+
+        function randomAnalyze() {
+            const samples = [
+                '45000', '128000', '3500000', '40800000',
+                '100000000', '520000000', '3040000000', '12800000000',
+                '450000000000', '908070605040'
+            ];
+            const rnd = samples[Math.floor(Math.random() * samples.length)];
+            setAnalyzeNum(rnd);
+        }
+
+        function speakCurrentAnalyzed() {
+            const hz = document.getElementById('result-hanzi').textContent;
+            const py = document.getElementById('result-pinyin').textContent;
+            if (hz && hz !== '—') {
+                speakChinese(py, hz);
+            }
+        }
+
+        // ==================== TAB 3: BÀI TẬP THỰC HÀNH (HỖ TRỢ ĐẾN 千亿) ====================
+        let quizMode = 'all';
+        let currentQuiz = null;
+        let scoreCorrect = 0;
+        let scoreStreak = 0;
+        let answered = false;
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            document.querySelectorAll('.qmode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById('qmode-' + mode);
+            active.classList.add('bg-blue-600', 'text-white');
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+            generateQuestion();
+        }
+
+        function generateQuizNumberStr() {
+            const level = document.getElementById('quiz-level').value;
+            const wanPool = ['1005', '2050', '12000', '20305', '45000', '80409', '99999'];
+            const qianwanPool = ['100000', '250000', '1050000', '3400000', '12000000', '50800000', '98000000'];
+            const qianyiPool = [
+                '100000000', '205000000', '1500000000', '4080000000',
+                '20000000000', '35000000000', '100000000000', '680000000000', '805000000000'
+            ];
+
+            let pool = [...wanPool, ...qianwanPool, ...qianyiPool];
+            if (level === 'wan') pool = wanPool;
+            else if (level === 'qianwan') pool = qianwanPool;
+            else if (level === 'qianyi') pool = qianyiPool;
+
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function generateSmartDistractors(numStr, correctHanzi) {
+            const set = new Set();
+            // Lỗi 1: Nhầm lẫn đơn vị 亿 <-> 万 <-> 千
+            if (correctHanzi.includes('亿')) {
+                set.add(correctHanzi.replace('亿', '万'));
+                set.add(correctHanzi.replace('亿', '千万'));
+            }
+            if (correctHanzi.includes('万')) {
+                set.add(correctHanzi.replace('万', '千'));
+                set.add(correctHanzi.replace('万', '亿'));
+            }
+            // Lỗi 2: Quên đổi 二 -> 两
+            if (correctHanzi.includes('两')) {
+                set.add(correctHanzi.replace(/两/g, '二'));
+            }
+            // Lỗi 3: Thêm hoặc bớt số 0 ở cuối (nhân/chia 10)
+            const mul10 = numStr.length < 12 ? bigNumberToChinese(numStr + '0').hanzi : '';
+            const div10 = numStr.length > 2 ? bigNumberToChinese(numStr.slice(0, -1)).hanzi : '';
+            if (mul10 && mul10 !== correctHanzi) set.add(mul10);
+            if (div10 && div10 !== correctHanzi) set.add(div10);
+
+            // Lấp đầy đủ 3 đáp án sai
+            let guard = 0;
+            while (set.size < 3 && guard < 30) {
+                guard++;
+                const rndStr = generateQuizNumberStr();
+                const fakeHz = bigNumberToChinese(rndStr).hanzi;
+                if (fakeHz !== correctHanzi) set.add(fakeHz);
+            }
+            return Array.from(set).slice(0, 3);
+        }
+
+        function generateNumberDistractors(numStr) {
+            const set = new Set();
+            const candidates = [
+                numStr.length < 12 ? numStr + '0' : numStr.slice(0, -1),
+                numStr.length > 2 ? numStr.slice(0, -1) : numStr + '00',
+                numStr.length < 11 ? numStr + '00' : numStr.slice(0, -2),
+                String(BigInt(numStr) + 10000n)
+            ];
+            for (const c of candidates) {
+                if (c !== numStr && c.length <= 12) set.add(c);
+                if (set.size === 3) break;
+            }
+            while (set.size < 3) {
+                const r = generateQuizNumberStr();
+                if (r !== numStr) set.add(r);
+            }
+            return Array.from(set);
+        }
+
+        function generateQuestion() {
+            answered = false;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-hint-box').classList.add('hidden');
+
+            const numStr = generateQuizNumberStr();
+            const data = bigNumberToChinese(numStr);
+
+            let type = quizMode;
+            if (type === 'all') {
+                const types = ['num2hanzi', 'hanzi2num', 'listen'];
+                type = types[Math.floor(Math.random() * types.length)];
+            }
+
+            currentQuiz = { numStr, data, type };
+
+            // Render gợi ý 12 cột
+            const padded = numStr.padStart(12, ' ');
+            const hintGrid = document.getElementById('quiz-hint-grid');
+            hintGrid.innerHTML = COLUMNS_12.map((c, i) => `
+                <div class="bg-white rounded p-1 border border-amber-200">
+                    <div class="text-[10px] font-bold text-slate-400 hanzi">${c.hanzi}</div>
+                    <div class="text-xs font-extrabold text-slate-800 mt-0.5">${padded[i] === ' ' ? '—' : padded[i]}</div>
+                </div>
+            `).join('');
+
+            const qDisplay = document.getElementById('quiz-question-display');
+            const qInst = document.getElementById('quiz-instruction');
+            const qBadge = document.getElementById('quiz-badge');
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            let options = [];
+
+            if (type === 'num2hanzi') {
+                qBadge.textContent = 'Dạng 1: Số ➔ Chữ Hán';
+                qInst.textContent = 'Chọn cách đọc tiếng Trung chính xác cho con số sau:';
+                qDisplay.textContent = data.formatted;
+                qDisplay.className = 'text-3xl sm:text-5xl font-black text-slate-900 tracking-wide';
+
+                const wrong = generateSmartDistractors(numStr, data.hanzi);
+                options = [
+                    { label: data.hanzi, isCorrect: true },
+                    ...wrong.map(w => ({ label: w, isCorrect: false }))
+                ];
+            } else if (type === 'hanzi2num') {
+                qBadge.textContent = 'Dạng 2: Chữ Hán ➔ Chữ Số';
+                qInst.textContent = 'Chữ Hán dưới đây tương ứng với con số nào?';
+                qDisplay.textContent = data.hanzi;
+                qDisplay.className = 'hanzi text-2xl sm:text-4xl font-bold text-blue-700 px-2';
+
+                const wrongNums = generateNumberDistractors(numStr);
+                options = [
+                    { label: data.formatted, isCorrect: true },
+                    ...wrongNums.map(wn => ({ label: BigInt(wn).toLocaleString('vi-VN'), isCorrect: false }))
+                ];
+            } else {
+                qBadge.textContent = 'Dạng 3: Luyện Nghe Số Lớn';
+                qInst.textContent = 'Bấm nút loa để nghe và chọn con số tương ứng:';
+                qDisplay.innerHTML = `<span class="inline-flex items-center gap-2 text-2xl sm:text-3xl text-blue-600"><i data-lucide="headphones" class="w-8 h-8"></i> Nghe và chọn số...</span>`;
+                lucide.createIcons();
+
+                const wrongNums = generateNumberDistractors(numStr);
+                options = [
+                    { label: data.formatted, isCorrect: true },
+                    ...wrongNums.map(wn => ({ label: BigInt(wn).toLocaleString('vi-VN'), isCorrect: false }))
+                ];
+                setTimeout(() => speakChinese('Nghe số', data.hanzi), 300);
+            }
+
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-left transition flex items-center justify-between group';
+                btn.onclick = () => checkAnswer(btn, opt.isCorrect);
+
+                const isHanziOpt = type === 'num2hanzi';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <div class="${isHanziOpt ? 'hanzi text-lg sm:text-xl font-bold' : 'text-lg sm:text-xl font-extrabold'} text-slate-800">
+                            ${opt.label}
+                        </div>
+                    </div>
+                    <span class="status-icon shrink-0"></span>
+                `;
+                btn.dataset.correct = opt.isCorrect ? '1' : '0';
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedBtn, isCorrect) {
+            if (answered) return;
+            answered = true;
+
+            document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:border-blue-400', 'hover:bg-blue-50/40');
+                if (b.dataset.correct === '1') {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50');
+                    b.querySelector('.status-icon').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDetail = document.getElementById('feedback-detail');
+            const fbIcon = document.getElementById('feedback-icon');
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                scoreCorrect++;
+                scoreStreak++;
+                fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fbIcon.innerHTML = `<i data-lucide="sparkles" class="w-6 h-6 text-emerald-600"></i>`;
+                fbTitle.textContent = 'Chính xác! Tuyệt vời 🎉';
+            } else {
+                scoreStreak = 0;
+                selectedBtn.classList.remove('border-slate-200');
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50');
+                selectedBtn.querySelector('.status-icon').innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+
+                fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fbIcon.innerHTML = `<i data-lucide="alert-circle" class="w-6 h-6 text-rose-600"></i>`;
+                fbTitle.textContent = 'Chưa đúng rồi!';
+            }
+
+            document.getElementById('score-correct').textContent = scoreCorrect;
+            document.getElementById('score-streak').textContent = scoreStreak + ' 🔥';
+
+            fbDetail.innerHTML = `
+                <strong>${currentQuiz.data.formatted}</strong> (${toVietnameseScale(currentQuiz.numStr)}) đọc là 
+                <span class="hanzi font-bold text-base">${currentQuiz.data.hanzi}</span> 
+                (<em>${currentQuiz.data.pinyin}</em>).
+            `;
+
+            lucide.createIcons();
+            speakChinese(currentQuiz.data.pinyin, currentQuiz.data.hanzi);
+        }
+
+        function toggleQuizHint() {
+            document.getElementById('quiz-hint-box').classList.toggle('hidden');
+        }
+
+        function speakQuizQuestion() {
+            if (currentQuiz) {
+                speakChinese(currentQuiz.data.pinyin, currentQuiz.data.hanzi);
+            }
+        }
+
+        // ==================== HỆ THỐNG TRÒ CHƠI VƯỢT ẢI (6 CỬA ẢI: 个 -> 千亿) ====================
+        const GAME_STAGES = [
+            {
+                id: 1,
+                title: 'Ải 1: Khởi Đầu Cơ Bản',
+                hanziRange: '个 ➔ 千',
+                desc: 'Làm quen hàng Đơn vị, Chục, Trăm, Nghìn (1 - 9.999) và quy tắc đọc số 0 ở giữa.',
+                timePerQ: 18,
+                totalQ: 5,
+                color: 'from-sky-500 to-blue-600',
+                pool: ['15', '48', '105', '320', '1008', '2050', '4500', '8090', '9999']
+            },
+            {
+                id: 2,
+                title: 'Ải 2: Cửa Ngõ Hệ Vạn',
+                hanziRange: '万 (10⁴)',
+                desc: 'Chinh phục cột mốc 10.000 (一万) đến 99.999. Phân biệt rõ Nghìn (千) và Vạn (万).',
+                timePerQ: 18,
+                totalQ: 5,
+                color: 'from-emerald-500 to-teal-600',
+                pool: ['10000', '12000', '20000', '25000', '30400', '40050', '56700', '80009', '98500']
+            },
+            {
+                id: 3,
+                title: 'Ải 3: Đại Cao Thủ Hệ Vạn',
+                hanziRange: '十万 ➔ 千万',
+                desc: 'Từ 100 Nghìn (十万) đến 10 Triệu (千万). Nhóm 4 số đầu tiên trước chữ 万!',
+                timePerQ: 20,
+                totalQ: 6,
+                color: 'from-teal-600 to-cyan-700',
+                pool: ['100000', '250000', '408000', '1200000', '2000000', '3500000', '15000000', '40600000', '88000000']
+            },
+            {
+                id: 4,
+                title: 'Ải 4: Bước Chân Vào Cõi Ức',
+                hanziRange: '亿 (10⁸)',
+                desc: 'Đột phá mốc 100 Triệu = 1 Ức (一亿) và 1 Tỷ = 10 Ức (十亿).',
+                timePerQ: 22,
+                totalQ: 6,
+                color: 'from-indigo-500 to-purple-600',
+                pool: ['100000000', '200000000', '105000000', '320000000', '1000000000', '1500000000', '2040000000', '5000000000', '8800000000']
+            },
+            {
+                id: 5,
+                title: 'Ải 5: Đỉnh Cao Trăm Tỷ',
+                hanziRange: '百亿 ➔ 千亿',
+                desc: 'Làm chủ 12 hàng đơn vị trọn vẹn lên tới 999.999.999.999 (千亿)!',
+                timePerQ: 25,
+                totalQ: 6,
+                color: 'from-purple-600 to-fuchsia-700',
+                pool: ['10000000000', '25000000000', '40800000000', '100000000000', '200000000000', '350000000000', '608000000000', '888000000000', '905000000000']
+            },
+            {
+                id: 6,
+                title: 'Ải 6: Trùm Cuối Bẫy Số 0 & 两',
+                hanziRange: '个 ➔ 千亿 (Hỗn Hợp)',
+                desc: 'Thử thách tốc độ cao tổng hợp mọi bẫy khuyết hàng 零 (líng) và 二/两 từ 个 đến 千亿!',
+                timePerQ: 16,
+                totalQ: 8,
+                color: 'from-amber-500 via-orange-600 to-rose-600',
+                pool: ['2002', '20000', '20200', '2000000', '200000000', '2050008000', '100020003', '200000000000', '900800700600']
+            }
+        ];
+
+        // Trạng thái lưu tiến độ người chơi
+        let gameProgress = {
+            unlockedStage: 1,
+            stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+            highScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+        };
+
+        // Trạng thái phiên chơi hiện tại
+        let activeStage = null;
+        let stageQIndex = 0;
+        let stageHearts = 3;
+        let stageScore = 0;
+        let stageCorrectCount = 0;
+        let stageCombo = 0;
+        let stageMaxCombo = 0;
+        let stageHintsLeft = 2;
+        let currentGameQuestion = null;
+        let gameTimerInterval = null;
+        let gameTimeLeft = 0;
+        let gameLocked = false;
+
+        // Âm thanh hiệu ứng game bằng Tone.js (không dùng URL ngoài)
+        function playGameSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                synth.volume.value = -8;
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('E3', '8n', now);
+                    synth.triggerAttackRelease('C3', '4n', now + 0.12);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.3);
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn audio tự động
+            }
+        }
+
+        function getRankTitle(totalStars) {
+            if (totalStars >= 16) return 'Thần Số 千亿 👑';
+            if (totalStars >= 12) return 'Đại Sư Ức (亿) 💎';
+            if (totalStars >= 8)  return 'Cao Thủ Vạn (万) 🔥';
+            if (totalStars >= 4)  return 'Học Đồ Thiên (千) ⭐';
+            return 'Tập Sự 个 🌱';
+        }
+
+        function renderStagesMap() {
+            document.getElementById('game-map-screen').classList.remove('hidden');
+            document.getElementById('game-play-screen').classList.add('hidden');
+            document.getElementById('game-result-screen').classList.add('hidden');
+
+            const totalStars = Object.values(gameProgress.stars).reduce((a, b) => a + b, 0);
+            const totalHighScore = Object.values(gameProgress.highScores).reduce((a, b) => a + b, 0);
+
+            document.getElementById('game-total-stars').textContent = `${totalStars} / 18 ⭐`;
+            document.getElementById('game-total-score').textContent = totalHighScore.toLocaleString('vi-VN');
+            document.getElementById('game-rank-title').textContent = getRankTitle(totalStars);
+
+            const grid = document.getElementById('stages-grid');
+            grid.innerHTML = GAME_STAGES.map(stage => {
+                const isUnlocked = stage.id <= gameProgress.unlockedStage;
+                const earnedStars = gameProgress.stars[stage.id] || 0;
+                const bestScore = gameProgress.highScores[stage.id] || 0;
+
+                const starsHtml = [1, 2, 3].map(s => 
+                    `<span class="${s <= earnedStars ? 'text-amber-400 drop-shadow-xs' : 'text-slate-300'} text-xl">★</span>`
+                ).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isUnlocked ? 'border-slate-200 shadow-md hover:shadow-xl hover:-translate-y-1' : 'border-slate-200/70 opacity-75'} overflow-hidden transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="bg-gradient-to-r ${isUnlocked ? stage.color : 'from-slate-500 to-slate-600'} p-4 text-white flex items-center justify-between">
+                                <span class="font-black text-sm uppercase tracking-wider">Cửa Ải ${stage.id}</span>
+                                <span class="hanzi font-extrabold text-sm bg-black/25 px-2.5 py-0.5 rounded-lg">${stage.hanziRange}</span>
+                            </div>
+                            <div class="p-5 space-y-2.5">
+                                <h3 class="font-bold text-lg text-slate-900">${stage.title}</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">${stage.desc}</p>
+                                <div class="flex items-center justify-between pt-2 text-xs text-slate-500 font-medium">
+                                    <span>⏱ ${stage.timePerQ}s / câu</span>
+                                    <span>📝 ${stage.totalQ} câu hỏi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-0.5">${starsHtml}</div>
+                                <div class="text-[11px] font-semibold text-slate-400">Kỷ lục: ${bestScore} đ</div>
+                            </div>
+                            ${isUnlocked 
+                                ? `<button onclick="startStage(${stage.id})" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
+                                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> ${earnedStars > 0 ? 'Chơi lại' : 'Vào ải'}
+                                   </button>`
+                                : `<span class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Đã khóa
+                                   </span>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function startStage(stageId) {
+            activeStage = GAME_STAGES.find(s => s.id === stageId);
+            if (!activeStage) return;
+
+            stageQIndex = 0;
+            stageHearts = 3;
+            stageScore = 0;
+            stageCorrectCount = 0;
+            stageCombo = 0;
+            stageMaxCombo = 0;
+            stageHintsLeft = 2;
+
+            document.getElementById('game-map-screen').classList.add('hidden');
+            document.getElementById('game-result-screen').classList.add('hidden');
+            document.getElementById('game-play-screen').classList.remove('hidden');
+
+            document.getElementById('hud-stage-badge').textContent = `Ải ${activeStage.id}: ${activeStage.hanziRange}`;
+            document.getElementById('hint-count').textContent = stageHintsLeft;
+            document.getElementById('game-hint-btn').disabled = false;
+
+            updateGameHUD();
+            nextStageQuestion();
+        }
+
+        function updateGameHUD() {
+            document.getElementById('hud-progress-text').textContent = `Câu ${Math.min(stageQIndex + 1, activeStage.totalQ)}/${activeStage.totalQ}`;
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, stageHearts)) + '🖤'.repeat(Math.max(0, 3 - stageHearts));
+            document.getElementById('hud-score').textContent = stageScore;
+
+            const comboEl = document.getElementById('hud-combo');
+            if (stageCombo >= 2) {
+                comboEl.classList.remove('hidden');
+                comboEl.textContent = `Combo x${stageCombo} 🔥`;
+            } else {
+                comboEl.classList.add('hidden');
+            }
+        }
+
+        function nextStageQuestion() {
+            if (stageHearts <= 0 || stageQIndex >= activeStage.totalQ) {
+                finishStage();
+                return;
+            }
+
+            gameLocked = false;
+            updateGameHUD();
+            document.getElementById('game-hint-panel').classList.add('hidden');
+
+            // Chọn số từ pool của ải
+            const numStr = activeStage.pool[Math.floor(Math.random() * activeStage.pool.length)];
+            const data = bigNumberToChinese(numStr);
+            const modes = ['num2hanzi', 'hanzi2num', 'listen'];
+            const qType = modes[Math.floor(Math.random() * modes.length)];
+
+            currentGameQuestion = { numStr, data, qType };
+
+            // Chuẩn bị lưới trợ giúp 12 cột
+            const padded = numStr.padStart(12, ' ');
+            document.getElementById('game-hint-grid').innerHTML = COLUMNS_12.map((c, i) => `
+                <div class="bg-white rounded p-1 border border-amber-200">
+                    <div class="text-[10px] font-bold text-slate-400 hanzi">${c.hanzi}</div>
+                    <div class="text-xs font-extrabold text-slate-800 mt-0.5">${padded[i] === ' ' ? '—' : padded[i]}</div>
+                </div>
+            `).join('');
+
+            const qTypeBadge = document.getElementById('game-q-type');
+            const qPrompt = document.getElementById('game-q-prompt');
+            const qMain = document.getElementById('game-q-main');
+            const optsEl = document.getElementById('game-options');
+            optsEl.innerHTML = '';
+
+            let options = [];
+
+            if (qType === 'num2hanzi') {
+                qTypeBadge.textContent = 'Dịch Số ➔ Chữ Hán';
+                qPrompt.textContent = 'Con số này đọc trong tiếng Trung là gì?';
+                qMain.textContent = data.formatted;
+                qMain.className = 'text-3xl sm:text-5xl font-black text-slate-900 tracking-wide';
+
+                const wrong = generateSmartDistractors(numStr, data.hanzi);
+                options = [
+                    { label: data.hanzi, isCorrect: true },
+                    ...wrong.map(w => ({ label: w, isCorrect: false }))
+                ];
+            } else if (qType === 'hanzi2num') {
+                qTypeBadge.textContent = 'Giải Mã Chữ Hán ➔ Số';
+                qPrompt.textContent = 'Chữ Hán sau đây là con số bao nhiêu?';
+                qMain.textContent = data.hanzi;
+                qMain.className = 'hanzi text-2xl sm:text-4xl font-bold text-indigo-700 px-2';
+
+                const wrongNums = generateNumberDistractors(numStr);
+                options = [
+                    { label: data.formatted, isCorrect: true },
+                    ...wrongNums.map(wn => ({ label: BigInt(wn).toLocaleString('vi-VN'), isCorrect: false }))
+                ];
+            } else {
+                qTypeBadge.textContent = 'Thử Thách Thính Giác 🎧';
+                qPrompt.textContent = 'Lắng nghe phát âm và chọn con số chính xác!';
+                qMain.innerHTML = `<span class="inline-flex items-center gap-2 text-2xl sm:text-3xl text-indigo-600"><i data-lucide="volume-2" class="w-8 h-8 animate-bounce"></i> Đang phát âm...</span>`;
+                lucide.createIcons();
+
+                const wrongNums = generateNumberDistractors(numStr);
+                options = [
+                    { label: data.formatted, isCorrect: true },
+                    ...wrongNums.map(wn => ({ label: BigInt(wn).toLocaleString('vi-VN'), isCorrect: false }))
+                ];
+                setTimeout(() => speakChinese('Nghe số', data.hanzi), 250);
+            }
+
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'game-opt-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left transition flex items-center justify-between group active:scale-98';
+                btn.onclick = () => submitGameAnswer(btn, opt.isCorrect);
+
+                const isHanziOpt = qType === 'num2hanzi';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-600 text-slate-600 group-hover:text-white font-extrabold text-xs flex items-center justify-center shrink-0 transition">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span class="${isHanziOpt ? 'hanzi text-lg sm:text-xl font-bold' : 'text-lg sm:text-xl font-extrabold'} text-slate-800">
+                            ${opt.label}
+                        </span>
+                    </div>
+                    <span class="g-icon shrink-0"></span>
+                `;
+                btn.dataset.correct = opt.isCorrect ? '1' : '0';
+                optsEl.appendChild(btn);
+            });
+
+            startStageTimer();
+        }
+
+        function startStageTimer() {
+            clearInterval(gameTimerInterval);
+            gameTimeLeft = activeStage.timePerQ;
+            const bar = document.getElementById('hud-timer-bar');
+            bar.style.width = '100%';
+
+            const step = 0.1;
+            gameTimerInterval = setInterval(() => {
+                if (gameLocked) return;
+                gameTimeLeft -= step;
+                const pct = Math.max(0, (gameTimeLeft / activeStage.timePerQ) * 100);
+                bar.style.width = pct + '%';
+
+                if (gameTimeLeft <= 0) {
+                    clearInterval(gameTimerInterval);
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function handleTimeOut() {
+            if (gameLocked) return;
+            gameLocked = true;
+            playGameSound('wrong');
+            stageHearts--;
+            stageCombo = 0;
+            updateGameHUD();
+
+            document.querySelectorAll('.game-opt-btn').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === '1') {
+                    b.classList.add('border-emerald-500', 'bg-emerald-50');
+                }
+            });
+
+            const card = document.getElementById('game-card');
+            card.classList.add('animate-shake');
+            setTimeout(() => card.classList.remove('animate-shake'), 400);
+
+            speakChinese(currentGameQuestion.data.pinyin, currentGameQuestion.data.hanzi);
+            setTimeout(() => {
+                stageQIndex++;
+                nextStageQuestion();
+            }, 1500);
+        }
+
+        function submitGameAnswer(selectedBtn, isCorrect) {
+            if (gameLocked) return;
+            gameLocked = true;
+            clearInterval(gameTimerInterval);
+
+            document.querySelectorAll('.game-opt-btn').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === '1') {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50');
+                    b.querySelector('.g-icon').innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+                }
+            });
+
+            if (isCorrect) {
+                playGameSound('correct');
+                stageCorrectCount++;
+                stageCombo++;
+                if (stageCombo > stageMaxCombo) stageMaxCombo = stageCombo;
+
+                // Tính điểm thưởng tốc độ + combo
+                const timeBonus = Math.round(gameTimeLeft * 10);
+                const comboBonus = stageCombo * 25;
+                stageScore += (100 + timeBonus + comboBonus);
+            } else {
+                playGameSound('wrong');
+                stageHearts--;
+                stageCombo = 0;
+
+                selectedBtn.classList.remove('border-slate-200');
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50');
+                selectedBtn.querySelector('.g-icon').innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+
+                const card = document.getElementById('game-card');
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 400);
+            }
+
+            lucide.createIcons();
+            updateGameHUD();
+            speakChinese(currentGameQuestion.data.pinyin, currentGameQuestion.data.hanzi);
+
+            setTimeout(() => {
+                stageQIndex++;
+                nextStageQuestion();
+            }, 1350);
+        }
+
+        function useGameHint() {
+            if (stageHintsLeft <= 0 || gameLocked) return;
+            const panel = document.getElementById('game-hint-panel');
+            if (!panel.classList.contains('hidden')) return;
+
+            stageHintsLeft--;
+            document.getElementById('hint-count').textContent = stageHintsLeft;
+            if (stageHintsLeft === 0) {
+                document.getElementById('game-hint-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            panel.classList.remove('hidden');
+        }
+
+        function speakGameAudio() {
+            if (currentGameQuestion) {
+                speakChinese(currentGameQuestion.data.pinyin, currentGameQuestion.data.hanzi);
+            }
+        }
+
+        function finishStage() {
+            clearInterval(gameTimerInterval);
+            document.getElementById('game-play-screen').classList.add('hidden');
+            document.getElementById('game-result-screen').classList.remove('hidden');
+
+            const isVictory = stageHearts > 0 && stageCorrectCount >= Math.ceil(activeStage.totalQ * 0.6);
+            let earnedStars = 0;
+
+            if (isVictory) {
+                playGameSound('win');
+                if (stageHearts === 3 && stageCorrectCount === activeStage.totalQ) earnedStars = 3;
+                else if (stageHearts >= 2) earnedStars = 2;
+                else earnedStars = 1;
+
+                // Cập nhật kỷ lục & mở khóa ải tiếp theo
+                if (earnedStars > (gameProgress.stars[activeStage.id] || 0)) {
+                    gameProgress.stars[activeStage.id] = earnedStars;
+                }
+                if (stageScore > (gameProgress.highScores[activeStage.id] || 0)) {
+                    gameProgress.highScores[activeStage.id] = stageScore;
+                }
+                if (activeStage.id === gameProgress.unlockedStage && activeStage.id < GAME_STAGES.length) {
+                    gameProgress.unlockedStage++;
+                }
+
+                document.getElementById('result-badge-icon').textContent = '🏆';
+                document.getElementById('result-badge-icon').className = 'w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner glow-gold';
+                document.getElementById('result-heading').textContent = `Vượt ${activeStage.title} Thành Công!`;
+                document.getElementById('result-subtext').textContent = activeStage.id < GAME_STAGES.length
+                    ? 'Cửa ải tiếp theo đã được mở khóa!'
+                    : 'Chúc mừng! Bạn đã chinh phục toàn bộ hệ thống số đếm đến 千亿!';
+            } else {
+                playGameSound('wrong');
+                document.getElementById('result-badge-icon').textContent = '💔';
+                document.getElementById('result-badge-icon').className = 'w-20 h-20 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-4xl shadow-inner';
+                document.getElementById('result-heading').textContent = 'Thất Bại! Hết Mạng Rồi';
+                document.getElementById('result-subtext').textContent = 'Đừng nản chí! Hãy ôn lại bảng 12 cột và thử sức lại nhé.';
+            }
+
+            document.getElementById('result-stars-display').innerHTML = [1, 2, 3].map(s =>
+                `<span class="${s <= earnedStars ? 'text-amber-400 scale-110' : 'text-slate-200'} transition">★</span>`
+            ).join('');
+
+            document.getElementById('res-stage-score').textContent = stageScore;
+            document.getElementById('res-stage-acc').textContent = `${stageCorrectCount}/${activeStage.totalQ}`;
+            document.getElementById('res-stage-combo').textContent = `x${stageMaxCombo}`;
+
+            const nextBtn = document.getElementById('res-next-btn');
+            if (isVictory && activeStage.id < GAME_STAGES.length) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = `Vào Ải ${activeStage.id + 1} ➔`;
+            } else if (!isVictory) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = 'Thử Lại Ải Này ↻';
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function playNextStage() {
+            const isVictory = stageHearts > 0 && stageCorrectCount >= Math.ceil(activeStage.totalQ * 0.6);
+            if (isVictory && activeStage.id < GAME_STAGES.length) {
+                startStage(activeStage.id + 1);
+            } else {
+                startStage(activeStage.id);
+            }
+        }
+
+        function exitStageToMap() {
+            clearInterval(gameTimerInterval);
+            renderStagesMap();
+        }
+
+        // Khởi tạo giao diện ban đầu
+        renderFull12Chart();
+        initAnalyzerHeaders();
+        handleAnalyzeInput('12304500000');
+    </script>
+</body>
+</html>
